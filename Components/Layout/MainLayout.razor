@@ -1,0 +1,37 @@
+@inherits LayoutComponentBase
+<div class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">BeFit</a>
+        <div class="navbar-nav me-auto">
+            <a class="nav-link" href="/typy-cwiczen">Typy ćwiczeń</a>
+            <AuthorizeView>
+                <Authorized>
+                    <a class="nav-link" href="/treningi">Treningi</a>
+                    <a class="nav-link" href="/wykonane-cwiczenia">Wykonane ćwiczenia</a>
+                    <a class="nav-link" href="/statystyki">Statystyki</a>
+                </Authorized>
+            </AuthorizeView>
+        </div>
+        <AuthorizeView>
+            <Authorized>
+                <span class="navbar-text me-3">@context.User.Identity?.Name</span>
+                <form action="/wyloguj" method="post" class="d-inline">
+                    <AntiforgeryToken />
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        Wyloguj
+                    </button>
+                </form>
+            </Authorized>
+            <NotAuthorized>
+                <a class="btn btn-outline-primary btn-sm" href="/Identity/Account/Login">Zaloguj</a>
+                <a class="btn btn-success btn-sm ms-2" href="/Identity/Account/Register">Załóż konto</a>
+            </NotAuthorized>
+        </AuthorizeView>
+    </div>
+</div>
+<main class="container py-4">
+    @Body
+</main>
+<footer class="border-top text-muted py-3">
+    <div class="container small">© 2026 - BeFit</div>
+</footer>

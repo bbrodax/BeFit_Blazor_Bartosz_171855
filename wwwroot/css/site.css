@@ -1,0 +1,158 @@
+html { 
+    font-size: 16px; 
+}
+
+body { 
+    margin-bottom: 60px; 
+    background: #fff; 
+    color: #212529; 
+}
+
+.navbar-brand { 
+    font-weight: 600; 
+}
+
+main.container { 
+    padding-top: 24px !important; 
+}
+
+.btn { 
+    border-radius: 4px; 
+}
+
+.btn-success { 
+    background-color: #198754; 
+    border-color: #198754; 
+
+}
+
+.hero { 
+    background: #f3f6f4; 
+    border: 1px solid #dee2e6; 
+    border-radius: 6px; 
+    padding: 28px; 
+    margin-bottom: 24px; }
+
+.hero:after { display: none; }
+
+.eyebrow { 
+    color: #6c757d; 
+    font-size: .85rem; 
+}
+
+.hero h1 { 
+    font-size: 2.2rem; 
+    font-weight: 600; 
+    margin: 12px 0; 
+    letter-spacing: normal; 
+
+}
+
+.hero p { 
+    color: #495057; 
+    max-width: 700px; 
+
+}
+
+.panel, .feature, .stat-card { 
+    background: #fff; 
+    border: 1px solid #dee2e6; 
+    border-radius: 6px; 
+    padding: 16px; 
+    box-shadow: none; 
+
+}
+
+.feature { height: 100%; }
+
+.feature:hover { 
+    transform: none; 
+    box-shadow: none; 
+
+}
+
+.feature-number { 
+    color: #6c757d; 
+    font-weight: 600; 
+    font-size: .8rem; 
+
+}
+
+.stat-card .number { 
+    color: #198754; 
+    font-size: 1.8rem; 
+    font-weight: 600; 
+
+}
+
+.page-head { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    gap: 12px; 
+    margin-bottom: 18px; 
+
+}
+
+.page-head p { 
+    color: #6c757d; 
+    margin: 4px 0 0; 
+
+}
+
+.table { 
+    --bs-table-bg: #fff; 
+    vertical-align: middle; 
+
+}
+
+.table thead th { 
+    color: #495057; 
+    font-size: .9rem; 
+    border-bottom: 2px solid #dee2e6; 
+    padding: 10px; 
+
+}
+
+.table td { 
+    padding: 10px; 
+    border-color: #dee2e6; 
+
+}
+
+.table-responsive { 
+    background: #fff; 
+    border: 1px solid #dee2e6; 
+    border-radius: 4px; 
+    overflow-x: auto; 
+
+}
+
+.form-control, .form-select { 
+    border: 1px solid #ced4da; 
+    border-radius: 4px; 
+    padding: .45rem .65rem; 
+
+}
+
+.form-control:focus, .form-select:focus { 
+    border-color: #86b7fe; 
+    box-shadow: 0 0 0 .2rem rgba(13,110,253,.15);
+
+}
+
+.form-label { font-weight: 500; }
+
+.text-danger { font-size: .9rem; }
+
+.badge-soft { 
+    background: #e9ecef; 
+    color: #495057; 
+    border-radius: 4px; 
+    padding: 4px 8px; 
+
+}
+
+footer { color: #6c757d; }
+
+@media (max-width: 767px) { .page-head { align-items: flex-start; flex-direction: column; } .hero { padding: 20px; } }

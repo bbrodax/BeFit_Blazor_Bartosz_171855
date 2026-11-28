@@ -1,0 +1,189 @@
+@page "/treningi"
+@attribute [Authorize]
+@inject ApplicationDbContext Db
+@inject AuthenticationStateProvider AuthState
+
+<PageTitle>Moje treningi</PageTitle>
+
+<h1>Moje treningi</h1>
+
+@if (!string.IsNullOrWhiteSpace(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Rozpoczęcie</th>
+            <th>Zakończenie</th>
+            <th>Notatki</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var x in items)
+        {
+            <tr>
+                <td>@x.Date.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@x.EndTime.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@x.Notes</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary me-1"
+                            @onclick="() => StartEdit(x)">
+                        Edytuj
+                    </button>
+
+                    <button class="btn btn-sm btn-outline-danger"
+                            @onclick="() => Remove(x.Id)">
+                        Usuń
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>@(editingId == null ? "Dodaj trening" : "Edytuj trening")</h2>
+
+<EditForm Model="form" OnSubmit="Save" FormName="TrainingSessionForm">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="row">
+        <div class="col-md-4 mb-2">
+            <label class="form-label">Rozpoczęcie treningu</label>
+            <InputDate class="form-control"
+                       Type="InputDateType.DateTimeLocal"
+                       @bind-Value="form.Date" />
+        </div>
+
+        <div class="col-md-4 mb-2">
+            <label class="form-label">Zakończenie treningu</label>
+            <InputDate class="form-control"
+                       Type="InputDateType.DateTimeLocal"
+                       @bind-Value="form.EndTime" />
+        </div>
+    </div>
+
+    <div class="mb-2">
+        <label class="form-label">Notatki</label>
+        <InputTextArea class="form-control"
+                       @bind-Value="form.Notes" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Zapisz</button>
+
+    @if (editingId != null)
+    {
+        <button type="button"
+                class="btn btn-secondary ms-2"
+                @onclick="Cancel">
+            Anuluj
+        </button>
+    }
+</EditForm>
+
+@code {
+    private List<TrainingSession> items = new();
+
+    private TrainingSession form = new()
+    {
+        Date = DateTime.Now,
+        EndTime = DateTime.Now.AddHours(1)
+    };
+
+    private string userId = "";
+    private int? editingId;
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var s = await AuthState.GetAuthenticationStateAsync();
+        userId = s.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        items = await Db.TrainingSessions
+            .Where(x => x.AppUserId == userId)
+            .OrderByDescending(x => x.Date)
+            .ToListAsync();
+    }
+
+    private void StartEdit(TrainingSession x)
+    {
+        editingId = x.Id;
+
+        form = new()
+        {
+            Id = x.Id,
+            Date = x.Date,
+            EndTime = x.EndTime,
+            Notes = x.Notes
+        };
+    }
+
+    private void Cancel()
+    {
+        editingId = null;
+
+        form = new()
+        {
+            Date = DateTime.Now,
+            EndTime = DateTime.Now.AddHours(1)
+        };
+    }
+
+    private async Task Save()
+    {
+        if (form.EndTime <= form.Date)
+        {
+            message = "Zakończenie musi być późniejsze niż rozpoczęcie.";
+            return;
+        }
+
+        if (editingId == null)
+        {
+            form.AppUserId = userId;
+            Db.TrainingSessions.Add(form);
+        }
+        else
+        {
+            var x = await Db.TrainingSessions
+                .FirstOrDefaultAsync(x => x.Id == editingId && x.AppUserId == userId);
+
+            if (x == null)
+                return;
+
+            x.Date = form.Date;
+            x.EndTime = form.EndTime;
+            x.Notes = form.Notes;
+        }
+
+        await Db.SaveChangesAsync();
+
+        Cancel();
+        message = "Zapisano trening.";
+
+        await Load();
+    }
+
+    private async Task Remove(int id)
+    {
+        var x = await Db.TrainingSessions
+            .FirstOrDefaultAsync(x => x.Id == id && x.AppUserId == userId);
+
+        if (x == null)
+            return;
+
+        Db.Remove(x);
+        await Db.SaveChangesAsync();
+
+        message = "Usunięto trening.";
+
+        await Load();
+    }
+}

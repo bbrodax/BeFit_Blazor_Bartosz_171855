@@ -1,0 +1,10 @@
+@page "/"
+<PageTitle>BeFit</PageTitle>
+<div class="p-5 mb-4 bg-light rounded-3">
+    <h1>Witaj w BeFit!</h1>
+    <p class="lead">Zaplanuj treningi, zapisuj wykonane ćwiczenia i obserwuj swoje postępy.</p>
+    <a class="btn btn-primary" href="/typy-cwiczen">Zobacz typy ćwiczeń</a>
+    <AuthorizeView>
+        <Authorized><a class="btn btn-success ms-2" href="/treningi">Moje treningi</a></Authorized>
+    </AuthorizeView>
+</div>

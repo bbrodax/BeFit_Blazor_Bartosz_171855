@@ -1,0 +1,74 @@
+@page "/statystyki"
+@attribute [Authorize]
+@inject ApplicationDbContext Db
+@inject AuthenticationStateProvider AuthState
+
+<PageTitle>Statystyki</PageTitle>
+
+<h1>Statystyki treningowe</h1>
+
+<p>Podsumowanie z ostatnich czterech tygodni.</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Ćwiczenie</th>
+            <th>Liczba wykonań</th>
+            <th>Łączna liczba powtórzeń</th>
+            <th>Średni ciężar</th>
+            <th>Maksymalny ciężar</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in stats)
+        {
+            <tr>
+                <td>@s.Name</td>
+                <td>@s.Count</td>
+                <td>@s.Reps</td>
+                <td>@s.Average.ToString("0.##") kg</td>
+                <td>@s.Max.ToString("0.##") kg</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (stats.Count == 0)
+{
+    <p>Brak danych z ostatnich czterech tygodni.</p>
+}
+
+@code {
+    private List<Row> stats = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        var uid = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var from = DateTime.Now.AddDays(-28);
+
+        stats = await Db.CompletedExercises
+            .Where(x => x.TrainingSession!.AppUserId == uid
+                     && x.TrainingSession.Date >= from)
+            .GroupBy(x => new { x.ExerciseType!.Name })
+            .Select(g => new Row
+            {
+                Name = g.Key.Name,
+                Count = g.Count(),
+                Reps = g.Sum(x => x.Sets * x.Reps),
+                Average = g.Average(x => x.Weight),
+                Max = g.Max(x => x.Weight)
+            })
+            .OrderBy(x => x.Name)
+            .ToListAsync();
+    }
+
+    private sealed class Row
+    {
+        public string Name { get; set; } = "";
+        public int Count { get; set; }
+        public int Reps { get; set; }
+        public double Average { get; set; }
+        public double Max { get; set; }
+    }
+}

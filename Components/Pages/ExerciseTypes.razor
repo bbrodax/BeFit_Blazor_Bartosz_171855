@@ -1,0 +1,175 @@
+@page "/typy-cwiczen"
+@inject ApplicationDbContext Db
+@inject AuthenticationStateProvider AuthState
+
+<PageTitle>Typy ćwiczeń</PageTitle>
+
+<h1>Typy ćwiczeń</h1>
+
+<p>
+    Lista dostępna publicznie. Dodawanie, edycja i usuwanie są dostępne administratorowi.
+</p>
+
+@if (!string.IsNullOrWhiteSpace(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nazwa</th>
+            <th>Opis</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var x in items)
+        {
+            <tr>
+                <td>@x.Name</td>
+                <td>@x.Description</td>
+                <td>
+                    @if (isAdmin)
+                    {
+                        <button class="btn btn-sm btn-outline-primary me-1"
+                                @onclick="() => StartEdit(x)">
+                            Edytuj
+                        </button>
+
+                        <button class="btn btn-sm btn-outline-danger"
+                                @onclick="() => Remove(x.Id)">
+                            Usuń
+                        </button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (isAdmin)
+{
+    <h2>@(editingId == null ? "Dodaj typ ćwiczenia" : "Edytuj typ ćwiczenia")</h2>
+
+    <EditForm Model="form" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-2">
+            <label class="form-label">Nazwa ćwiczenia</label>
+            <InputText class="form-control" @bind-Value="form.Name" />
+        </div>
+
+        <div class="mb-2">
+            <label class="form-label">Opis ćwiczenia</label>
+            <InputTextArea class="form-control" @bind-Value="form.Description" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Zapisz</button>
+
+        @if (editingId != null)
+        {
+            <button class="btn btn-secondary ms-2"
+                    type="button"
+                    @onclick="Cancel">
+                Anuluj
+            </button>
+        }
+    </EditForm>
+}
+
+@code {
+    private List<ExerciseType> items = new();
+    private ExerciseType form = new();
+    private int? editingId;
+    private bool isAdmin;
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        isAdmin = state.User.IsInRole("Admin");
+
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        items = await Db.ExerciseTypes
+            .OrderBy(x => x.Name)
+            .ToListAsync();
+    }
+
+    private void StartEdit(ExerciseType x)
+    {
+        editingId = x.Id;
+        form = new()
+        {
+            Id = x.Id,
+            Name = x.Name,
+            Description = x.Description
+        };
+    }
+
+    private void Cancel()
+    {
+        editingId = null;
+        form = new();
+    }
+
+    private async Task Save()
+    {
+        if (!isAdmin)
+            return;
+
+        if (editingId == null)
+        {
+            Db.ExerciseTypes.Add(form);
+        }
+        else
+        {
+            var entity = await Db.ExerciseTypes.FindAsync(editingId);
+
+            if (entity == null)
+                return;
+
+            entity.Name = form.Name;
+            entity.Description = form.Description;
+        }
+
+        await Db.SaveChangesAsync();
+
+        Cancel();
+        message = "Zapisano typ ćwiczenia.";
+
+        await Load();
+    }
+
+    private async Task Remove(int id)
+    {
+        if (!isAdmin)
+            return;
+
+        var entity = await Db.ExerciseTypes.FindAsync(id);
+
+        if (entity == null)
+            return;
+
+        try
+        {
+            Db.ExerciseTypes.Remove(entity);
+            await Db.SaveChangesAsync();
+
+            message = "Usunięto typ ćwiczenia.";
+        }
+        catch
+        {
+            message = "Nie można usunąć typu ćwiczenia, który jest już używany w treningach.";
+
+            Db.Entry(entity).State = EntityState.Unchanged;
+        }
+
+        await Load();
+    }
+}
